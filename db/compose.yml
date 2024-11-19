@@ -1,0 +1,52 @@
+name: url_shortener
+
+volumes:
+  keeper_db_volume: {}
+
+networks:
+  net:
+    driver: bridge
+
+services:
+  keeper_db:
+    image: ${ENV_IMAGE_DB}
+    build:
+      context: .
+      dockerfile: Dockerfile.db
+    container_name: "keeper_db"
+    hostname: "keeper_db"
+    restart: always
+    environment:
+      - POSTGRES_PASSWORD=${ENV_DB_PASSWORD}
+      - DB_TABLE=${ENV_DB_TABLE}
+    networks:
+      - net
+    ports:
+      - 5432:5432
+    volumes:
+      - keeper_db_volume:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD", "pg_isready" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
+
+
+  auth_redis:
+    image: redis:7.4.1-alpine
+    container_name: "auth_redis"
+    hostname: "auth_redis"
+    restart: always
+    command: redis-server
+    networks:
+      - net
+    ports:
+     - 6379:6379
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"

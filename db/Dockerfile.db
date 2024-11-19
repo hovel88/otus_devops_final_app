@@ -1,0 +1,6 @@
+FROM postgres:16-alpine
+LABEL description="PostgreSQL DB for URL shortener"
+
+EXPOSE 5432/tcp
+
+COPY ./init-db.sh /docker-entrypoint-initdb.d/
