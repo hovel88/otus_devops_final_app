@@ -1,0 +1,183 @@
+name: url_shortener
+
+volumes:
+  keeper_db_volume: {}
+
+networks:
+  net:
+    driver: bridge
+
+services:
+  service_front:
+    image: ${ENV_IMAGE_FRONT}
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.front
+    container_name: "service_front"
+    hostname: "service_front"
+    # restart: on-failure
+    # flask requires SIGINT to stop gracefully
+    # (default stop signal from Compose is SIGTERM)
+    stop_signal: SIGINT
+    depends_on:
+      service_auth:
+        condition: service_started
+      service_cache:
+        condition: service_started
+      service_keeper:
+        condition: service_started
+    environment:
+      - AUTH_SRV_GRPC_ENDPOINT=service_auth:10001
+      - CACHE_SRV_GRPC_ENDPOINT=service_cache:10002
+      - KEEPER_SRV_GRPC_ENDPOINT=service_keeper:10003
+      - TRACE_SRV_ENDPOINT=${ENV_TRACE_SRV_ENDPOINT}
+    networks:
+      - net
+    ports:
+      - 18080:18080
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
+
+
+
+  service_auth:
+    image: ${ENV_IMAGE_AUTH}
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.auth
+    container_name: "service_auth"
+    hostname: "service_auth"
+    # restart: on-failure
+    # flask requires SIGINT to stop gracefully
+    # (default stop signal from Compose is SIGTERM)
+    stop_signal: SIGINT
+    depends_on:
+      auth_redis:
+        condition: service_started
+    environment:
+      - REDIS_ENDPOINT=redis://@auth_redis:6379/0
+      - TRACE_SRV_ENDPOINT=${ENV_TRACE_SRV_ENDPOINT}
+    networks:
+      - net
+    ports:
+      - 18081:18081
+      - 10001:10001
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
+
+
+
+  service_cache:
+    image: ${ENV_IMAGE_CACHE}
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.cache
+    container_name: "service_cache"
+    hostname: "service_cache"
+    # restart: on-failure
+    # flask requires SIGINT to stop gracefully
+    # (default stop signal from Compose is SIGTERM)
+    stop_signal: SIGINT
+    environment:
+      - TRACE_SRV_ENDPOINT=${ENV_TRACE_SRV_ENDPOINT}
+    networks:
+      - net
+    ports:
+      - 18082:18082
+      - 10002:10002
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
+
+
+
+  service_keeper:
+    image: ${ENV_IMAGE_KEEPER}
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.keeper
+    container_name: "service_keeper"
+    hostname: "service_keeper"
+    # restart: on-failure
+    # flask requires SIGINT to stop gracefully
+    # (default stop signal from Compose is SIGTERM)
+    stop_signal: SIGINT
+    depends_on:
+      keeper_db:
+        condition: service_healthy
+    environment:
+      - DB_ENDPOINT=postgresql://postgres:${ENV_DB_PASSWORD}@keeper_db/postgres
+      - DB_TABLE=${ENV_DB_TABLE}
+      - TRACE_SRV_ENDPOINT=${ENV_TRACE_SRV_ENDPOINT}
+    networks:
+      - net
+    ports:
+      - 18083:18083
+      - 10003:10003
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
+
+
+
+  keeper_db:
+    image: ${ENV_IMAGE_DB}
+    container_name: "keeper_db"
+    hostname: "keeper_db"
+    restart: always
+    environment:
+      - POSTGRES_PASSWORD=${ENV_DB_PASSWORD}
+      - DB_TABLE=${ENV_DB_TABLE}
+    networks:
+      - net
+    ports:
+      - 5432:5432
+    volumes:
+      - keeper_db_volume:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD", "pg_isready" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
+
+
+  auth_redis:
+    image: redis:7.4.1-alpine
+    container_name: "auth_redis"
+    hostname: "auth_redis"
+    restart: always
+    command: redis-server
+    networks:
+      - net
+    ports:
+     - 6379:6379
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
+
+
+  jaeger_srv:
+    image: jaegertracing/all-in-one:1.62.0
+    container_name: "jaeger_srv"
+    hostname: "jaeger_srv"
+    restart: always
+    networks:
+      - net
+    ports:
+      - 16686:16686
+      - 4317:4317
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"

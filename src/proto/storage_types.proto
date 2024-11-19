@@ -1,0 +1,26 @@
+syntax = "proto3";
+package storage;
+
+// [in] cообщение для сохранения в базу новую записи (длинный URL, короткий хэш)
+message PutRequest {
+    // длинный URL
+    string long_url = 1;
+    // короткий хэш от длинного URL
+    string short_url = 2;
+}
+
+// [out] cообщение с ответом после сохранения новой записи (длинный URL, короткий хэш)
+message PutResponse {
+}
+
+// [in] сообщение для запроса из базы длинного URL по переданному короткому хэшу
+message GetRequest {
+    // короткий хэш, для которого надо найти оригинальный длинный URL
+    string short_url = 1;
+}
+
+// [out] cообщение с ответом на запрос из базы длинного URL
+message GetResponse {
+    // оригинальный длинный URL
+    string long_url = 1;
+}

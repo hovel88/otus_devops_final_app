@@ -1,0 +1,35 @@
+# Multi-stage build
+# Формируем образ, для сборки протобафов
+FROM python:3.10-alpine AS builder
+WORKDIR /build
+COPY ./requirements/proto.requirements .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip3 install -r proto.requirements
+RUN mkdir -p pb/ \
+ && touch pb/__init__.py
+COPY ./proto/* proto/
+COPY ./docker_compile_proto.sh .
+RUN ./docker_compile_proto.sh
+
+
+
+FROM python:3.10-alpine
+LABEL description="Simple Authentication service for URL shortener"
+
+# default HTTP port 18081
+# default GRPC port 10001
+EXPOSE 18081/tcp
+EXPOSE 10001/tcp
+
+WORKDIR /app
+ENV PYTHONPATH=./pb
+
+COPY ./requirements/auth.requirements .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip3 install -r auth.requirements
+
+COPY --from=builder /build/pb/* pb/
+COPY ./service_auth.py .
+
+ENTRYPOINT ["python3"]
+CMD ["service_auth.py"]

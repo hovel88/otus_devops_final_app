@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>URL shortener</title>
+    <style>
+        body {
+            padding: 2vh;
+        }
+        .row {
+            display: flex;
+            gap: 2vh;
+            padding: 2vh;
+        }
+        .source {
+            flex-grow: 1;
+        }
+        .button {
+        }
+        .shorten {
+            color: blue;
+            margin: auto;
+        }
+        .hide {
+            opacity: 0;
+        }
+        #login-form {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <form id="login-form">
+        <input type="text" name="username" id="username-field" class="login-form-field" placeholder="Username">
+        <input type="password" name="password" id="password-field" class="login-form-field" placeholder="Password">
+        <input type="submit" value="Login" id="login-form-submit">
+    </form>
+
+    <div class="row hide" id="source-holder">
+        <input id="source" type="text" class="source" placeholder="https://">
+<!--        <button id="button" class="button">-->
+<!--            Generate-->
+<!--        </button>-->
+    </div>
+
+    <div class="row hide" id="shorten-holder">
+        <a id="shorten" class="shorten" href=""></a>
+    </div>
+
+    <div class="hide" id="error-msg-holder">
+        <p id="error-msg"></span></p>
+    </div>
+
+    <script>
+        (function (){
+            const loginForm = document.getElementById("login-form");
+            const loginButton = document.getElementById("login-form-submit");
+            const errorMsg = document.getElementById("error-msg");
+            const errorMsgHolder = document.getElementById("error-msg-holder");
+            const sourceHolder = document.getElementById("source-holder");
+            const shortenHolder = document.getElementById("shorten-holder");
+
+            loginButton.addEventListener("click", async (e) => {
+                e.preventDefault();
+                let response = await fetch("login", {
+                    method: 'post',
+                    headers: {"Content-Type": "application/json",},
+                    body: JSON.stringify({
+                        username: loginForm.username.value,
+                        password: loginForm.password.value
+                    }),
+                });
+                if (response.ok) {
+                    errorMsgHolder.setAttribute("class", [...new Set(errorMsgHolder.className.split(" ").concat("hide"))].join(" "));
+                    sourceHolder.setAttribute("class", sourceHolder.className.split(" ").filter(c => c != "hide").join(" "));
+                    sourceHolder.setAttribute("class", sourceHolder.className.split(" ").filter(c => c != "hide").join(" "));
+                    shortenHolder.setAttribute("class", shortenHolder.className.split(" ").filter(c => c != "hide").join(" "));
+                    loginForm.setAttribute("class", loginForm.className.split(" ").concat("hide").join(" "));
+                } else {
+                    errorMsgHolder.setAttribute("class", errorMsgHolder.className.split(" ").filter(c => c != "hide").join(" "));
+                    errorMsg.innerText = await response.text();
+                }
+            })
+        })()
+    </script>
+    <script>
+        (function (){
+            const source = document.getElementById("source");
+            const shorten = document.getElementById("shorten");
+            const errorMsg = document.getElementById("error-msg");
+            const errorMsgHolder = document.getElementById("error-msg-holder");
+
+            source.oninput = async function(e) {
+                e.preventDefault();
+
+                let response = await fetch("shorten", {
+                    method: 'post',
+                    headers: {"Content-Type": "application/text",},
+                    body: source.value,
+                });
+                if (response.ok) {
+                    errorMsgHolder.setAttribute("class", [...new Set(errorMsgHolder.className.split(" ").concat("hide"))].join(" "));
+                    let hash = await response.text();
+                    shorten.innerText = window.location.protocol + '//' + window.location.host + window.location.pathname + hash;
+                    shorten.setAttribute("href", window.location.protocol + '//' + window.location.host + window.location.pathname + hash);
+                } else {
+                    errorMsgHolder.setAttribute("class", errorMsgHolder.className.split(" ").filter(c => c != "hide").join(" "));
+                    errorMsg.innerText = await response.text();
+                }
+            };
+        })()
+    </script>
+</body>
+</html>

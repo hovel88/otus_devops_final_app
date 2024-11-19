@@ -1,0 +1,42 @@
+# Multi-stage build
+# Формируем образ, для сборки протобафов
+FROM python:3.10-alpine AS builder
+WORKDIR /build
+COPY ./requirements/proto.requirements .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip3 install -r proto.requirements
+RUN mkdir -p pb/ \
+ && touch pb/__init__.py
+COPY ./proto/* proto/
+COPY ./docker_compile_proto.sh .
+RUN ./docker_compile_proto.sh
+
+
+
+FROM python:3.10-alpine
+LABEL description="Simple Keeper Storage service for URL shortener"
+
+# default HTTP port 18083
+# default GRPC port 10003
+EXPOSE 18083/tcp
+EXPOSE 10003/tcp
+
+WORKDIR /app
+ENV PYTHONPATH=./pb
+
+# RUN apk update \
+#  && apk add build-base \
+#  && apk add libpq \
+#  && apk add libpq-dev \
+#  && rm -rf /var/cache/apk/*
+RUN apk --no-cache --update add postgresql-libs
+
+COPY ./requirements/keeper.requirements .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip3 install -r keeper.requirements
+
+COPY --from=builder /build/pb/* pb/
+COPY ./service_keeper.py .
+
+ENTRYPOINT ["python3"]
+CMD ["service_keeper.py"]

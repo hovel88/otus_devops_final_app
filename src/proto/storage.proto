@@ -1,0 +1,12 @@
+syntax = "proto3";
+package storage;
+
+import "storage_types.proto";
+
+// сервис работы с базой, сохранение и извлечение записей отображения длинных URL в их короткие хэши
+service Storage {
+    // запрос на помещение в базу новой записи отображения длинных URL в их короткие хэши
+    rpc Put (PutRequest) returns (PutResponse);
+    // запрос на извлечение из базы длинного URL по его короткому хэшу
+    rpc Get (GetRequest) returns (GetResponse);
+}
