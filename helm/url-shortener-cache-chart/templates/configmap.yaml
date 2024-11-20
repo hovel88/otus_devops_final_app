@@ -1,0 +1,11 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ .Release.Name }}-configmap
+  namespace: {{ .Release.Namespace }}
+data:
+  service_name: {{ .Values.config.serviceName }}            # service_cache
+  trace_srv_endpoint: {{ .Values.config.traceSrvEndpoint}}  # localhost:4317
+  http_port: {{ .Values.config.httpPort}}                   # 18082
+  grpc_port: {{ .Values.config.grpcPort}}                   # 10002
+  address: {{ .Values.config.address}}                      # 0.0.0.0

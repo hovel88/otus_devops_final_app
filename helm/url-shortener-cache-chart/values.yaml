@@ -1,0 +1,25 @@
+# Default values for url-shortener-cache-chart.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+namespace: url-shortener
+
+config:
+  serviceName: "service_cache"
+  traceSrvEndpoint: localhost:4317
+  httpPort: 18082
+  grpcPort: 10002
+  address: "0.0.0.0"
+
+deployment:
+  replicaCount: 1
+  pullPolicy: IfNotPresent
+  repository: __IMAGE_NAME__
+  tag: __IMAGE_TAG__
+  httpPort: 18082
+  grpcPort: 10002
+
+registry:
+  name: registry-yc
+  # получаем token через .env файл из переменной окружения в GitLab CI
+  # token: ...

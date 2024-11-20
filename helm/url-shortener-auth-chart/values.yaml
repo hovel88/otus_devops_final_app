@@ -1,0 +1,26 @@
+# Default values for url-shortener-auth-chart.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+namespace: url-shortener
+
+config:
+  serviceName: "service_auth"
+  traceSrvEndpoint: localhost:4317
+  redisEndpoint: redis://@localhost:6379/0
+  httpPort: 18081
+  grpcPort: 10001
+  address: "0.0.0.0"
+
+deployment:
+  replicaCount: 1
+  pullPolicy: IfNotPresent
+  repository: __IMAGE_NAME__
+  tag: __IMAGE_TAG__
+  httpPort: 18081
+  grpcPort: 10001
+
+registry:
+  name: registry-yc
+  # получаем token через .env файл из переменной окружения в GitLab CI
+  # token: ...

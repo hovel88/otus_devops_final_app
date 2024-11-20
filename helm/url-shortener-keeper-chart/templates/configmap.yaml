@@ -1,0 +1,13 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ .Release.Name }}-configmap
+  namespace: {{ .Release.Namespace }}
+data:
+  service_name: {{ .Values.config.serviceName }}            # service_auth
+  trace_srv_endpoint: {{ .Values.config.traceSrvEndpoint}}  # localhost:4317
+  db_endpoint: {{ .Values.config.dbEndpoint}}               # postgresql://postgres:pass@localhost:5432/postgres
+  db_table: {{ .Values.config.dbTable}}                     # urls
+  http_port: {{ .Values.config.httpPort}}                   # 18083
+  grpc_port: {{ .Values.config.grpcPort}}                   # 10003
+  address: {{ .Values.config.address}}                      # 0.0.0.0
