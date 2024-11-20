@@ -1,0 +1,787 @@
+stages:
+  - verify-srcs
+  - verify-helm
+  - build-image
+  - build-chart
+  - deploy
+
+variables:
+  SSH_PRIVATE_KEY: ${CI_SSH_PRIVATE_KEY}
+  AWS_ACCESS_KEY_ID: ${CI_S3_ACCESS_KEY}
+  AWS_SECRET_ACCESS_KEY: ${CI_S3_SECRET_KEY}
+  ENVIRONMENT_NAME: ""
+  NAMESPACE: ""
+  RESOURCES_FILE: ""
+  BUCKET_NAME: "url-shortener-terraform"
+  AUTH_PYLINT_RESULT_FILE: ""
+  AUTH_HELMLINT_RESULT_FILE: ""
+  AUTH_HELM_ENV_FILE: ""
+  AUTH_HELM_VALUES_FILE: ""
+  AUTH_IMAGENAME_FILE: ""
+  AUTH_IMAGEVERS_FILE: ""
+  AUTH_CHARTNAME_FILE: ""
+  AUTH_CHARTVERS_FILE: ""
+  CACHE_PYLINT_RESULT_FILE: ""
+  CACHE_HELMLINT_RESULT_FILE: ""
+  CACHE_HELM_ENV_FILE: ""
+  CACHE_HELM_VALUES_FILE: ""
+  CACHE_IMAGENAME_FILE: ""
+  CACHE_IMAGEVERS_FILE: ""
+  CACHE_CHARTNAME_FILE: ""
+  CACHE_CHARTVERS_FILE: ""
+  FRONT_PYLINT_RESULT_FILE: ""
+  FRONT_HELMLINT_RESULT_FILE: ""
+  FRONT_HELM_ENV_FILE: ""
+  FRONT_HELM_VALUES_FILE: ""
+  FRONT_IMAGENAME_FILE: ""
+  FRONT_IMAGEVERS_FILE: ""
+  FRONT_CHARTNAME_FILE: ""
+  FRONT_CHARTVERS_FILE: ""
+  KEEPER_PYLINT_RESULT_FILE: ""
+  KEEPER_HELMLINT_RESULT_FILE: ""
+  KEEPER_HELM_ENV_FILE: ""
+  KEEPER_HELM_VALUES_FILE: ""
+  KEEPER_IMAGENAME_FILE: ""
+  KEEPER_IMAGEVERS_FILE: ""
+  KEEPER_CHARTNAME_FILE: ""
+  KEEPER_CHARTVERS_FILE: ""
+
+workflow:
+  rules:
+    - if: ${CI_COMMIT_BRANCH} == 'production'
+      changes:
+        - helm/**/*
+        - src/proto/*
+        - src/requirements/*
+        - src/dockerfiles/*
+        - src/versions/*
+        - src/static/*
+        - src/*.py
+      variables:
+        ENVIRONMENT_NAME: "production"
+        NAMESPACE: ${ENVIRONMENT_NAME}
+        RESOURCES_FILE: resources.${ENVIRONMENT_NAME}.json
+        AUTH_PYLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.pylint
+        AUTH_HELMLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.helmlint
+        AUTH_HELM_ENV_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.helmenv
+        AUTH_HELM_VALUES_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.helmvalues
+        AUTH_IMAGENAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.imagename
+        AUTH_IMAGEVERS_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.imagevers
+        AUTH_CHARTNAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.chartname
+        AUTH_CHARTVERS_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.chartvers
+        CACHE_PYLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.pylint
+        CACHE_HELMLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.helmlint
+        CACHE_HELM_ENV_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.helmenv
+        CACHE_HELM_VALUES_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.helmvalues
+        CACHE_IMAGENAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.imagename
+        CACHE_IMAGEVERS_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.imagevers
+        CACHE_CHARTNAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.chartname
+        CACHE_CHARTVERS_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.chartvers
+        FRONT_PYLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.pylint
+        FRONT_HELMLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.helmlint
+        FRONT_HELM_ENV_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.helmenv
+        FRONT_HELM_VALUES_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.helmvalues
+        FRONT_IMAGENAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.imagename
+        FRONT_IMAGEVERS_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.imagevers
+        FRONT_CHARTNAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.chartname
+        FRONT_CHARTVERS_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.chartvers
+        KEEPER_PYLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.pylint
+        KEEPER_HELMLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.helmlint
+        KEEPER_HELM_ENV_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.helmenv
+        KEEPER_HELM_VALUES_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.helmvalues
+        KEEPER_IMAGENAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.imagename
+        KEEPER_IMAGEVERS_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.imagevers
+        KEEPER_CHARTNAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.chartname
+        KEEPER_CHARTVERS_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.chartvers
+    - if: ${CI_COMMIT_BRANCH} == 'staging'
+      changes:
+        - helm/**/*
+        - src/proto/*
+        - src/requirements/*
+        - src/dockerfiles/*
+        - src/versions/*
+        - src/static/*
+        - src/*.py
+      variables:
+        ENVIRONMENT_NAME: "staging"
+        NAMESPACE: ${ENVIRONMENT_NAME}
+        RESOURCES_FILE: resources.${ENVIRONMENT_NAME}.json
+        AUTH_PYLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.pylint
+        AUTH_HELMLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.helmlint
+        AUTH_HELM_ENV_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.helmenv
+        AUTH_IMAGENAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.imagename
+        AUTH_CHARTNAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.auth.chartname
+        CACHE_PYLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.pylint
+        CACHE_HELMLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.helmlint
+        CACHE_HELM_ENV_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.helmenv
+        CACHE_IMAGENAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.imagename
+        CACHE_CHARTNAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.cache.chartname
+        FRONT_PYLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.pylint
+        FRONT_HELMLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.helmlint
+        FRONT_HELM_ENV_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.helmenv
+        FRONT_IMAGENAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.imagename
+        FRONT_CHARTNAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.front.chartname
+        KEEPER_PYLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.pylint
+        KEEPER_HELMLINT_RESULT_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.helmlint
+        KEEPER_HELM_ENV_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.helmenv
+        KEEPER_IMAGENAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.imagename
+        KEEPER_CHARTNAME_FILE: ${CI_PROJECT_DIR}/artifacts/${ENVIRONMENT_NAME}.keeper.chartname
+
+# DO PYLINT TEMPLATE:
+.pylint_template: &pylint_template
+  stage: verify-srcs
+  rules:
+    - allow_failure: true
+  image: python:3.10-slim
+  tags:
+    - docker
+  before_script:
+    - mkdir -p ${CI_PROJECT_DIR}/artifacts
+    - echo "prepare Environment"
+    - pip install -r src/requirements/proto.requirements
+    - pip install pylint
+
+# DO HELMLINT TEMPLATE:
+.helmlint_template: &helmlint_template
+  stage: verify-helm
+  image:
+    name: alpine/helm:3.16.1
+    entrypoint: ["/bin/sh", "-c"]
+  tags:
+    - docker
+  before_script:
+    - echo "prepare Environment"
+    - apk update && apk add gettext && rm -rf /var/cache/apk/*
+
+# BUILD IMAGE TEMPLATE:
+.build_image_template: &build_image_template
+  stage: build-image
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  tags:
+    - docker
+  before_script:
+    - echo "prepare Environment"
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(echo -n "json_key:${CI_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
+
+# BUILD CHART TEMPLATE:
+.build_chart_template: &build_chart_template
+  stage: build-chart
+  image:
+    name: alpine/helm:3.16.1
+    entrypoint: ["/bin/sh", "-c"]
+  tags:
+    - docker
+  before_script:
+    - echo "login to Helm registry..."
+    - helm registry login cr.yandex -u iam -p ${CI_YC_TOKEN}
+
+# DEPLOY CHART TEMPLATE:
+.deploy_chart_template: &deploy_chart_template
+  stage: deploy
+  image:
+    name: alpine/helm:3.16.1
+    entrypoint: ["/bin/sh", "-c"]
+  tags:
+    - docker
+  before_script:
+    - echo "prepare AWS CLI"
+    - apk update && apk add aws-cli
+    - mkdir -p ~/.aws
+    - echo -e "[default]\n  aws_access_key_id = ${AWS_ACCESS_KEY_ID}\n  aws_secret_access_key = ${AWS_SECRET_ACCESS_KEY}\n" > ~/.aws/credentials
+    - echo -e "[default]\n  endpoint_url = https://storage.yandexcloud.net\n  region = ru-central1\n" > ~/.aws/config
+
+    - echo "prepare SSH keys"
+    - apk update && apk add openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
+    - ssh-keyscan $CI_SERVER_HOST >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+
+
+
+# -------------------------------------------------------------------
+# --------------------------- verify-srcs ---------------------------
+# -------------------------------------------------------------------
+
+verify-srcs-auth-job:
+  rules:
+    - changes:
+      - helm/url-shortener-auth-chart/**/*
+      - src/proto/*
+      - src/requirements/proto.requirements
+      - src/requirements/auth.requirements
+      - src/dockerfiles/Dockerfile.auth
+      - src/versions/auth.version
+      - src/service_auth.py
+  <<: *pylint_template
+  script:
+    - pip install -r src/requirements/auth.requirements
+    - echo "check 'service_auth.py' by Python linter..."
+    - export VERSION=$(cat src/versions/auth.version)
+    - echo "Auth service version -- ${VERSION}"
+    - pylint --version
+    - pylint --rcfile ${CI_PROJECT_DIR}/.pylintrc --exit-zero ${CI_PROJECT_DIR}/src/service_auth.py > ${AUTH_PYLINT_RESULT_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: verify-srcs-auth-result
+    paths:
+      - ${AUTH_PYLINT_RESULT_FILE}
+    expire_in: 12h
+
+verify-srcs-cache-job:
+  rules:
+    - changes:
+      - helm/url-shortener-cache-chart/**/*
+      - src/proto/*
+      - src/requirements/proto.requirements
+      - src/requirements/cache.requirements
+      - src/dockerfiles/Dockerfile.cache
+      - src/versions/cache.version
+      - src/service_cache.py
+  <<: *pylint_template
+  script:
+    - pip install -r src/requirements/cache.requirements
+    - echo "check 'service_cache.py' by Python linter..."
+    - export VERSION=$(cat src/versions/cache.version)
+    - echo "Cache service version -- ${VERSION}"
+    - pylint --version
+    - pylint --rcfile ${CI_PROJECT_DIR}/.pylintrc --exit-zero ${CI_PROJECT_DIR}/src/service_cache.py > ${CACHE_PYLINT_RESULT_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: verify-srcs-cache-result
+    paths:
+      - ${CACHE_PYLINT_RESULT_FILE}
+    expire_in: 12h
+
+verify-srcs-front-job:
+  rules:
+    - changes:
+      - helm/url-shortener-front-chart/**/*
+      - src/proto/*
+      - src/static/*
+      - src/requirements/proto.requirements
+      - src/requirements/front.requirements
+      - src/dockerfiles/Dockerfile.front
+      - src/versions/front.version
+      - src/service_front.py
+  <<: *pylint_template
+  script:
+    - pip install -r src/requirements/front.requirements
+    - echo "check 'service_front.py' by Python linter..."
+    - export VERSION=$(cat src/versions/front.version)
+    - echo "Front service version -- ${VERSION}"
+    - pylint --version
+    - pylint --rcfile ${CI_PROJECT_DIR}/.pylintrc --exit-zero ${CI_PROJECT_DIR}/src/service_front.py > ${FRONT_PYLINT_RESULT_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: verify-srcs-front-result
+    paths:
+      - ${FRONT_PYLINT_RESULT_FILE}
+    expire_in: 12h
+
+verify-srcs-keeper-job:
+  rules:
+    - changes:
+      - helm/url-shortener-keeper-chart/**/*
+      - src/proto/*
+      - src/requirements/proto.requirements
+      - src/requirements/keeper.requirements
+      - src/dockerfiles/Dockerfile.keeper
+      - src/versions/keeper.version
+      - src/service_keeper.py
+  <<: *pylint_template
+  script:
+    - pip install -r src/requirements/keeper.requirements
+    - echo "check 'service_keeper.py' by Python linter..."
+    - export VERSION=$(cat src/versions/keeper.version)
+    - echo "Keeper service version -- ${VERSION}"
+    - pylint --version
+    - pylint --rcfile ${CI_PROJECT_DIR}/.pylintrc --exit-zero ${CI_PROJECT_DIR}/src/service_keeper.py > ${KEEPER_PYLINT_RESULT_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: verify-srcs-keeper-result
+    paths:
+      - ${KEEPER_PYLINT_RESULT_FILE}
+    expire_in: 12h
+
+# -------------------------------------------------------------------
+# --------------------------- verify-helm ---------------------------
+# -------------------------------------------------------------------
+
+verify-helm-auth-job:
+  when: on_success
+  needs:
+    - job: verify-srcs-auth-job
+  <<: *helmlint_template
+  script:
+    - export CHART_NAME=url-shortener-auth-chart
+    - echo "check '${CHART_NAME}' by Helm linter..."
+    - helm version
+    - envsubst < ${CI_PROJECT_DIR}/helm/${CHART_NAME}/.env > ${AUTH_HELM_ENV_FILE}
+    - helm lint ${CI_PROJECT_DIR}/helm/${CHART_NAME}/ --strict -f ${AUTH_HELM_ENV_FILE} > ${AUTH_HELMLINT_RESULT_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: verify-helm-auth-result
+    paths:
+      - ${AUTH_PYLINT_RESULT_FILE}
+      - ${AUTH_HELMLINT_RESULT_FILE}
+      - ${AUTH_HELM_ENV_FILE}
+    expire_in: 12h
+
+verify-helm-cache-job:
+  when: on_success
+  needs:
+    - job: verify-srcs-cache-job
+  <<: *helmlint_template
+  script:
+    - export CHART_NAME=url-shortener-cache-chart
+    - echo "check '${CHART_NAME}' by Helm linter..."
+    - helm version
+    - envsubst < ${CI_PROJECT_DIR}/helm/${CHART_NAME}/.env > ${CACHE_HELM_ENV_FILE}
+    - helm lint ${CI_PROJECT_DIR}/helm/${CHART_NAME}/ --strict -f ${CACHE_HELM_ENV_FILE} > ${CACHE_HELMLINT_RESULT_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: verify-helm-cache-result
+    paths:
+      - ${CACHE_PYLINT_RESULT_FILE}
+      - ${CACHE_HELMLINT_RESULT_FILE}
+      - ${CACHE_HELM_ENV_FILE}
+    expire_in: 12h
+
+verify-helm-front-job:
+  when: on_success
+  needs:
+    - job: verify-srcs-front-job
+  <<: *helmlint_template
+  script:
+    - export CHART_NAME=url-shortener-front-chart
+    - echo "check '${CHART_NAME}' by Helm linter..."
+    - helm version
+    - envsubst < ${CI_PROJECT_DIR}/helm/${CHART_NAME}/.env > ${FRONT_HELM_ENV_FILE}
+    - helm lint ${CI_PROJECT_DIR}/helm/${CHART_NAME}/ --strict -f ${FRONT_HELM_ENV_FILE} > ${FRONT_HELMLINT_RESULT_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: verify-helm-front-result
+    paths:
+      - ${FRONT_PYLINT_RESULT_FILE}
+      - ${FRONT_HELMLINT_RESULT_FILE}
+      - ${FRONT_HELM_ENV_FILE}
+    expire_in: 12h
+
+verify-helm-keeper-job:
+  when: on_success
+  needs:
+    - job: verify-srcs-keeper-job
+  <<: *helmlint_template
+  script:
+    - export CHART_NAME=url-shortener-keeper-chart
+    - echo "check '${CHART_NAME}' by Helm linter..."
+    - helm version
+    - envsubst < ${CI_PROJECT_DIR}/helm/${CHART_NAME}/.env > ${KEEPER_HELM_ENV_FILE}
+    - helm lint ${CI_PROJECT_DIR}/helm/${CHART_NAME}/ --strict -f ${KEEPER_HELM_ENV_FILE} > ${KEEPER_HELMLINT_RESULT_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: verify-helm-keeper-result
+    paths:
+      - ${KEEPER_PYLINT_RESULT_FILE}
+      - ${KEEPER_HELMLINT_RESULT_FILE}
+      - ${KEEPER_HELM_ENV_FILE}
+    expire_in: 12h
+
+# -------------------------------------------------------------------
+# --------------------------- build-image ---------------------------
+# -------------------------------------------------------------------
+
+build-image-auth-job:
+  when: on_success
+  needs:
+    - job: verify-helm-auth-job
+  <<: *build_image_template
+  script:
+    - export IMAGE_TAG=$(cat src/versions/auth.version).${CI_PIPELINE_IID}
+    - export IMAGE_NAME=url-shortener-auth
+    - echo "build Auth service and push into '${CI_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}'..."
+    - >-
+      /kaniko/executor
+      --context "${CI_PROJECT_DIR}/src"
+      --dockerfile "${CI_PROJECT_DIR}/src/dockerfiles/Dockerfile.auth"
+      --destination "${CI_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
+      --cleanup
+    - echo "${CI_REGISTRY}/${IMAGE_NAME}" > ${AUTH_IMAGENAME_FILE}
+    - echo "${IMAGE_TAG}"                 > ${AUTH_IMAGEVERS_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: build-image-auth-result
+    paths:
+      - ${AUTH_PYLINT_RESULT_FILE}
+      - ${AUTH_HELMLINT_RESULT_FILE}
+      - ${AUTH_HELM_ENV_FILE}
+      - ${AUTH_IMAGENAME_FILE}
+      - ${AUTH_IMAGEVERS_FILE}
+    expire_in: 12h
+
+build-image-cache-job:
+  when: on_success
+  needs:
+    - job: verify-helm-cache-job
+  <<: *build_image_template
+  script:
+    - export IMAGE_TAG=$(cat src/versions/cache.version).${CI_PIPELINE_IID}
+    - export IMAGE_NAME=url-shortener-cache
+    - echo "build Cache service and push into '${CI_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}'..."
+    - >-
+      /kaniko/executor
+      --context "${CI_PROJECT_DIR}/src"
+      --dockerfile "${CI_PROJECT_DIR}/src/dockerfiles/Dockerfile.cache"
+      --destination "${CI_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
+      --cleanup
+    - echo "${CI_REGISTRY}/${IMAGE_NAME}" > ${CACHE_IMAGENAME_FILE}
+    - echo "${IMAGE_TAG}"                 > ${CACHE_IMAGEVERS_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: build-image-cache-result
+    paths:
+      - ${CACHE_PYLINT_RESULT_FILE}
+      - ${CACHE_HELMLINT_RESULT_FILE}
+      - ${CACHE_HELM_ENV_FILE}
+      - ${CACHE_IMAGENAME_FILE}
+      - ${CACHE_IMAGEVERS_FILE}
+    expire_in: 12h
+
+build-image-front-job:
+  when: on_success
+  needs:
+    - job: verify-helm-front-job
+  <<: *build_image_template
+  script:
+    - export IMAGE_TAG=$(cat src/versions/front.version).${CI_PIPELINE_IID}
+    - export IMAGE_NAME=url-shortener-front
+    - echo "build Front service and push into '${CI_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}'..."
+    - >-
+      /kaniko/executor
+      --context "${CI_PROJECT_DIR}/src"
+      --dockerfile "${CI_PROJECT_DIR}/src/dockerfiles/Dockerfile.front"
+      --destination "${CI_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
+      --cleanup
+    - echo "${CI_REGISTRY}/${IMAGE_NAME}" > ${FRONT_IMAGENAME_FILE}
+    - echo "${IMAGE_TAG}"                 > ${FRONT_IMAGEVERS_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: build-image-front-result
+    paths:
+      - ${FRONT_PYLINT_RESULT_FILE}
+      - ${FRONT_HELMLINT_RESULT_FILE}
+      - ${FRONT_HELM_ENV_FILE}
+      - ${FRONT_IMAGENAME_FILE}
+      - ${FRONT_IMAGEVERS_FILE}
+    expire_in: 12h
+
+build-image-keeper-job:
+  when: on_success
+  needs:
+    - job: verify-helm-keeper-job
+  <<: *build_image_template
+  script:
+    - export IMAGE_TAG=$(cat src/versions/keeper.version).${CI_PIPELINE_IID}
+    - export IMAGE_NAME=url-shortener-keeper
+    - echo "build Keeper service and push into '${CI_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}'..."
+    - >-
+      /kaniko/executor
+      --context "${CI_PROJECT_DIR}/src"
+      --dockerfile "${CI_PROJECT_DIR}/src/dockerfiles/Dockerfile.keeper"
+      --destination "${CI_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
+      --cleanup
+    - echo "${CI_REGISTRY}/${IMAGE_NAME}" > ${KEEPER_IMAGENAME_FILE}
+    - echo "${IMAGE_TAG}"                 > ${KEEPER_IMAGEVERS_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: build-image-keeper-result
+    paths:
+      - ${KEEPER_PYLINT_RESULT_FILE}
+      - ${KEEPER_HELMLINT_RESULT_FILE}
+      - ${KEEPER_HELM_ENV_FILE}
+      - ${KEEPER_IMAGENAME_FILE}
+      - ${KEEPER_IMAGEVERS_FILE}
+    expire_in: 12h
+
+# -------------------------------------------------------------------
+# --------------------------- build-chart ---------------------------
+# -------------------------------------------------------------------
+
+build-chart-auth-job:
+  when: on_success
+  needs:
+    - job: build-image-auth-job
+  <<: *build_chart_template
+  script:
+    - export IMAGE_TAG=$(cat ${AUTH_IMAGEVERS_FILE})
+    - export IMAGE_NAME=$(cat ${AUTH_IMAGENAME_FILE})
+    - export CHART_TAG=$(cat src/versions/auth.version).${CI_PIPELINE_IID}
+    - export CHART_NAME=url-shortener-auth-chart
+    - echo "build Cache service helm package and push into '${CI_REGISTRY}/${CHART_NAME}:${CHART_TAG}'..."
+    - >-
+      cat ${CI_PROJECT_DIR}/helm/${CHART_NAME}/Chart.yaml |
+      sed -e "s,__VERSION__,${IMAGE_TAG}," >
+      ${CI_PROJECT_DIR}/helm/${CHART_NAME}/Chart.yaml
+    - >-
+      cat ${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml |
+      sed -e "s,__IMAGE_NAME__,${IMAGE_NAME}," |
+      sed -e "s,__IMAGE_TAG__,${IMAGE_TAG}," >
+      ${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml
+    - cp "${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml" "${AUTH_HELM_VALUES_FILE}"
+    - helm package ${CI_PROJECT_DIR}/helm/${CHART_NAME} --version ${CHART_TAG}
+    - helm push ${CHART_NAME}-${CHART_TAG}.tgz oci://${CI_REGISTRY}
+    - echo "${CI_REGISTRY}/${CHART_NAME}" > ${AUTH_CHARTNAME_FILE}
+    - echo "${CHART_TAG}"                 > ${AUTH_CHARTVERS_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: build-chart-auth-result
+    paths:
+      - ${AUTH_PYLINT_RESULT_FILE}
+      - ${AUTH_HELMLINT_RESULT_FILE}
+      - ${AUTH_HELM_ENV_FILE}
+      - ${AUTH_HELM_VALUES_FILE}
+      - ${AUTH_IMAGENAME_FILE}
+      - ${AUTH_IMAGEVERS_FILE}
+      - ${AUTH_CHARTNAME_FILE}
+      - ${AUTH_CHARTVERS_FILE}
+    expire_in: 12h
+
+build-chart-cache-job:
+  when: on_success
+  needs:
+    - job: build-image-cache-job
+  <<: *build_chart_template
+  script:
+    - export IMAGE_TAG=$(cat ${CACHE_IMAGEVERS_FILE})
+    - export IMAGE_NAME=$(cat ${CACHE_IMAGENAME_FILE})
+    - export CHART_TAG=$(cat src/versions/cache.version).${CI_PIPELINE_IID}
+    - export CHART_NAME=url-shortener-cache-chart
+    - echo "build Cache service helm package and push into '${CI_REGISTRY}/${CHART_NAME}:${CHART_TAG}'..."
+    - >-
+      cat ${CI_PROJECT_DIR}/helm/${CHART_NAME}/Chart.yaml |
+      sed -e "s,__VERSION__,${IMAGE_TAG}," >
+      ${CI_PROJECT_DIR}/helm/${CHART_NAME}/Chart.yaml
+    - >-
+      cat ${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml |
+      sed -e "s,__IMAGE_NAME__,${IMAGE_NAME}," |
+      sed -e "s,__IMAGE_TAG__,${IMAGE_TAG}," >
+      ${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml
+    - cp "${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml" "${CACHE_HELM_VALUES_FILE}"
+    - helm package ${CI_PROJECT_DIR}/helm/${CHART_NAME} --version ${CHART_TAG}
+    - helm push ${CHART_NAME}-${CHART_TAG}.tgz oci://${CI_REGISTRY}
+    - echo "${CI_REGISTRY}/${CHART_NAME}" > ${CACHE_CHARTNAME_FILE}
+    - echo "${CHART_TAG}"                 > ${CACHE_CHARTVERS_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: build-chart-cache-result
+    paths:
+      - ${CACHE_PYLINT_RESULT_FILE}
+      - ${CACHE_HELMLINT_RESULT_FILE}
+      - ${CACHE_HELM_ENV_FILE}
+      - ${CACHE_HELM_VALUES_FILE}
+      - ${CACHE_IMAGENAME_FILE}
+      - ${CACHE_IMAGEVERS_FILE}
+      - ${CACHE_CHARTNAME_FILE}
+      - ${CACHE_CHARTVERS_FILE}
+    expire_in: 12h
+
+build-chart-front-job:
+  when: on_success
+  needs:
+    - job: build-image-front-job
+  <<: *build_chart_template
+  script:
+    - export IMAGE_TAG=$(cat ${FRONT_IMAGEVERS_FILE})
+    - export IMAGE_NAME=$(cat ${FRONT_IMAGENAME_FILE})
+    - export CHART_TAG=$(cat src/versions/front.version).${CI_PIPELINE_IID}
+    - export CHART_NAME=url-shortener-front-chart
+    - echo "build Cache service helm package and push into '${CI_REGISTRY}/${CHART_NAME}:${CHART_TAG}'..."
+    - >-
+      cat ${CI_PROJECT_DIR}/helm/${CHART_NAME}/Chart.yaml |
+      sed -e "s,__VERSION__,${IMAGE_TAG}," >
+      ${CI_PROJECT_DIR}/helm/${CHART_NAME}/Chart.yaml
+    - >-
+      cat ${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml |
+      sed -e "s,__IMAGE_NAME__,${IMAGE_NAME}," |
+      sed -e "s,__IMAGE_TAG__,${IMAGE_TAG}," >
+      ${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml
+    - cp "${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml" "${FRONT_HELM_VALUES_FILE}"
+    - helm package ${CI_PROJECT_DIR}/helm/${CHART_NAME} --version ${CHART_TAG}
+    - helm push ${CHART_NAME}-${CHART_TAG}.tgz oci://${CI_REGISTRY}
+    - echo "${CI_REGISTRY}/${CHART_NAME}" > ${FRONT_CHARTNAME_FILE}
+    - echo "${CHART_TAG}"                 > ${FRONT_CHARTVERS_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: build-chart-front-result
+    paths:
+      - ${FRONT_PYLINT_RESULT_FILE}
+      - ${FRONT_HELMLINT_RESULT_FILE}
+      - ${FRONT_HELM_ENV_FILE}
+      - ${FRONT_HELM_VALUES_FILE}
+      - ${FRONT_IMAGENAME_FILE}
+      - ${FRONT_IMAGEVERS_FILE}
+      - ${FRONT_CHARTNAME_FILE}
+      - ${FRONT_CHARTVERS_FILE}
+    expire_in: 12h
+
+build-chart-keeper-job:
+  when: on_success
+  needs:
+    - job: build-image-keeper-job
+  <<: *build_chart_template
+  script:
+    - export IMAGE_TAG=$(cat ${KEEPER_IMAGEVERS_FILE})
+    - export IMAGE_NAME=$(cat ${KEEPER_IMAGENAME_FILE})
+    - export CHART_TAG=$(cat src/versions/keeper.version).${CI_PIPELINE_IID}
+    - export CHART_NAME=url-shortener-keeper-chart
+    - echo "build Cache service helm package and push into '${CI_REGISTRY}/${CHART_NAME}:${CHART_TAG}'..."
+    - >-
+      cat ${CI_PROJECT_DIR}/helm/${CHART_NAME}/Chart.yaml |
+      sed -e "s,__VERSION__,${IMAGE_TAG}," >
+      ${CI_PROJECT_DIR}/helm/${CHART_NAME}/Chart.yaml
+    - >-
+      cat ${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml |
+      sed -e "s,__IMAGE_NAME__,${IMAGE_NAME}," |
+      sed -e "s,__IMAGE_TAG__,${IMAGE_TAG}," >
+      ${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml
+    - cp "${CI_PROJECT_DIR}/helm/${CHART_NAME}/values.yaml" "${KEEPER_HELM_VALUES_FILE}"
+    - helm package ${CI_PROJECT_DIR}/helm/${CHART_NAME} --version ${CHART_TAG}
+    - helm push ${CHART_NAME}-${CHART_TAG}.tgz oci://${CI_REGISTRY}
+    - echo "${CI_REGISTRY}/${CHART_NAME}" > ${KEEPER_CHARTNAME_FILE}
+    - echo "${CHART_TAG}"                 > ${KEEPER_CHARTVERS_FILE}
+  artifacts:
+    # указываем имя архива с артефактами
+    name: build-chart-keeper-result
+    paths:
+      - ${KEEPER_PYLINT_RESULT_FILE}
+      - ${KEEPER_HELMLINT_RESULT_FILE}
+      - ${KEEPER_HELM_ENV_FILE}
+      - ${KEEPER_HELM_VALUES_FILE}
+      - ${KEEPER_IMAGENAME_FILE}
+      - ${KEEPER_IMAGEVERS_FILE}
+      - ${KEEPER_CHARTNAME_FILE}
+      - ${KEEPER_CHARTVERS_FILE}
+    expire_in: 12h
+
+# -------------------------------------------------------------------
+# --------------------------- deploy --------------------------------
+# -------------------------------------------------------------------
+
+deploy-auth-job:
+  when: on_success
+  needs:
+    - job: build-chart-auth-job
+  <<: *deploy_chart_template
+  script:
+    - echo "read '${RESOURCES_FILE}' file from S3"
+    - aws --version
+    - aws s3 cp s3://${BUCKET_NAME}/${RESOURCES_FILE}  ${CI_PROJECT_DIR}/${RESOURCES_FILE}
+    - export K8S_MASTER_SSH=$(jq -r .ssh_resources.master_1_node ${CI_PROJECT_DIR}/${RESOURCES_FILE})
+    - if [ "$K8S_MASTER_SSH" = null ]; then exit 1 fi
+    - export SENSITIVE_FILE=/tmp/values-auth-env.yaml
+    - echo "copy '${AUTH_HELM_ENV_FILE}' to '${SENSITIVE_FILE}'..."
+    - cp "${AUTH_HELM_ENV_FILE}" "${SENSITIVE_FILE}"
+    - export VALUES_FILE=/tmp/values-auth.yaml
+    - echo "copy '${AUTH_HELM_VALUES_FILE}' to '${VALUES_FILE}'..."
+    - cp "${AUTH_HELM_VALUES_FILE}" "${VALUES_FILE}"
+    - export CHART_TAG=$(cat ${AUTH_CHARTVERS_FILE})
+    - export CHART_NAME=$(cat ${AUTH_CHARTNAME_FILE})
+    - echo "install 'service_auth' from '${CHART_NAME}:${CHART_TAG}' into namespace '${NAMESPACE}'"
+    - >-
+      ${K8S_MASTER_SSH} 'helm upgrade
+      --install --version ${CHART_TAG}
+      service_auth ${CHART_NAME}
+      -n ${NAMESPACE} --create-namespace
+      -f ${VALUES_FILE} -f ${SENSITIVE_FILE}'
+
+deploy-cache-job:
+  when: on_success
+  needs:
+    - job: build-chart-cache-job
+  <<: *deploy_chart_template
+  script:
+    - echo "read '${RESOURCES_FILE}' file from S3"
+    - aws --version
+    - aws s3 cp s3://${BUCKET_NAME}/${RESOURCES_FILE}  ${CI_PROJECT_DIR}/${RESOURCES_FILE}
+    - export K8S_MASTER_SSH=$(jq -r .ssh_resources.master_1_node ${CI_PROJECT_DIR}/${RESOURCES_FILE})
+    - if [ "$K8S_MASTER_SSH" = null ]; then exit 1 fi
+    - export SENSITIVE_FILE=/tmp/values-cache-env.yaml
+    - echo "copy '${CACHE_HELM_ENV_FILE}' to '${SENSITIVE_FILE}'..."
+    - cp "${CACHE_HELM_ENV_FILE}" "${SENSITIVE_FILE}"
+    - export VALUES_FILE=/tmp/values-cache.yaml
+    - echo "copy '${CACHE_HELM_VALUES_FILE}' to '${VALUES_FILE}'..."
+    - cp "${CACHE_HELM_VALUES_FILE}" "${VALUES_FILE}"
+    - export CHART_TAG=$(cat ${CACHE_CHARTVERS_FILE})
+    - export CHART_NAME=$(cat ${CACHE_CHARTNAME_FILE})
+    - export VALUES_FILE=${CI_PROJECT_DIR}/helm/url-shortener-cache-chart/values.yaml
+    - echo "install 'service_cache' from '${CHART_NAME}:${CHART_TAG}' into namespace '${NAMESPACE}'"
+    - >-
+      ${K8S_MASTER_SSH} 'helm upgrade
+      --install --version ${CHART_TAG}
+      service_cache ${CHART_NAME}
+      -n ${NAMESPACE} --create-namespace
+      -f ${VALUES_FILE} -f ${SENSITIVE_FILE}'
+
+deploy-front-job:
+  when: on_success
+  needs:
+    - job: build-chart-front-job
+  <<: *deploy_chart_template
+  script:
+    - echo "read '${RESOURCES_FILE}' file from S3"
+    - aws --version
+    - aws s3 cp s3://${BUCKET_NAME}/${RESOURCES_FILE}  ${CI_PROJECT_DIR}/${RESOURCES_FILE}
+    - export K8S_MASTER_SSH=$(jq -r .ssh_resources.master_1_node ${CI_PROJECT_DIR}/${RESOURCES_FILE})
+    - if [ "$K8S_MASTER_SSH" = null ]; then exit 1 fi
+    - export DOMAIN=$(jq -r .kubernetes_domain ${CI_PROJECT_DIR}/${RESOURCES_FILE})
+    - if [ "$DOMAIN" = null ]; then exit 1 fi
+    - export SENSITIVE_FILE=/tmp/values-front-env.yaml
+    - echo "copy '${FRONT_HELM_ENV_FILE}' to '${SENSITIVE_FILE}'..."
+    - cp "${FRONT_HELM_ENV_FILE}" "${SENSITIVE_FILE}"
+    - export VALUES_FILE=/tmp/values-front.yaml
+    - echo "copy '${FRONT_HELM_VALUES_FILE}' to '${VALUES_FILE}'..."
+    - cp "${FRONT_HELM_VALUES_FILE}" "${VALUES_FILE}"
+    - cat ${VALUES_FILE} | sed -e "s,__DOMAIN__,${DOMAIN}," > ${VALUES_FILE}
+    - export CHART_TAG=$(cat ${FRONT_CHARTVERS_FILE})
+    - export CHART_NAME=$(cat ${FRONT_CHARTNAME_FILE})
+    - echo "install 'service_front' from '${CHART_NAME}:${CHART_TAG}' into namespace '${NAMESPACE}'"
+    - >-
+      ${K8S_MASTER_SSH} 'helm upgrade
+      --install --version ${CHART_TAG}
+      service_front ${CHART_NAME}
+      -n ${NAMESPACE} --create-namespace
+      -f ${VALUES_FILE} -f ${SENSITIVE_FILE}'
+
+deploy-keeper-job:
+  when: on_success
+  needs:
+    - job: build-chart-keeper-job
+  <<: *deploy_chart_template
+  script:
+    - echo "read '${RESOURCES_FILE}' file from S3"
+    - aws --version
+    - aws s3 cp s3://${BUCKET_NAME}/${RESOURCES_FILE}  ${CI_PROJECT_DIR}/${RESOURCES_FILE}
+    - export K8S_MASTER_SSH=$(jq -r .ssh_resources.master_1_node ${CI_PROJECT_DIR}/${RESOURCES_FILE})
+    - if [ "$K8S_MASTER_SSH" = null ]; then exit 1 fi
+    - export SENSITIVE_FILE=/tmp/values-keeper-env.yaml
+    - echo "copy '${KEEPER_HELM_ENV_FILE}' to '${SENSITIVE_FILE}'..."
+    - cp "${KEEPER_HELM_ENV_FILE}" "${SENSITIVE_FILE}"
+    - export VALUES_FILE=/tmp/values-keeper.yaml
+    - echo "copy '${KEEPER_HELM_VALUES_FILE}' to '${VALUES_FILE}'..."
+    - cp "${KEEPER_HELM_VALUES_FILE}" "${VALUES_FILE}"
+    - export CHART_TAG=$(cat ${KEEPER_CHARTVERS_FILE})
+    - export CHART_NAME=$(cat ${KEEPER_CHARTNAME_FILE})
+    - echo "install 'service_keeper' from '${CHART_NAME}:${CHART_TAG}' into namespace '${NAMESPACE}'"
+    - >-
+      ${K8S_MASTER_SSH} 'helm upgrade
+      --install --version ${CHART_TAG}
+      service_keeper ${CHART_NAME}
+      -n ${NAMESPACE} --create-namespace
+      -f ${VALUES_FILE} -f ${SENSITIVE_FILE}'
