@@ -747,7 +747,11 @@ deploy-auth-job:
 
     - export VALUES_FILE=/tmp/values-auth.yaml
     - echo "copy '${AUTH_HELM_VALUES_FILE}' to '${VALUES_FILE}'..."
-    - export CMD_STR="scp ${OPTIONS} ${AUTH_HELM_VALUES_FILE} ${K8S_MASTER_USER_HOST}:${VALUES_FILE}"
+    - >-
+      cat ${AUTH_HELM_VALUES_FILE} |
+      sed -e "s,__DOMAIN__,${DOMAIN}," >
+      /tmp/values_.yaml
+    - export CMD_STR="scp ${OPTIONS} /tmp/values_.yaml ${K8S_MASTER_USER_HOST}:${VALUES_FILE}"
     - echo ${CMD_STR}
     - ${CMD_STR}
 
@@ -787,7 +791,11 @@ deploy-cache-job:
 
     - export VALUES_FILE=/tmp/values-cache.yaml
     - echo "copy '${CACHE_HELM_VALUES_FILE}' to '${VALUES_FILE}'..."
-    - export CMD_STR="scp ${OPTIONS} ${CACHE_HELM_VALUES_FILE} ${K8S_MASTER_USER_HOST}:${VALUES_FILE}"
+    - >-
+      cat ${CACHE_HELM_VALUES_FILE} |
+      sed -e "s,__DOMAIN__,${DOMAIN}," >
+      /tmp/values_.yaml
+    - export CMD_STR="scp ${OPTIONS} /tmp/values_.yaml ${K8S_MASTER_USER_HOST}:${VALUES_FILE}"
     - echo ${CMD_STR}
     - ${CMD_STR}
 
@@ -832,8 +840,8 @@ deploy-front-job:
     - >-
       cat ${FRONT_HELM_VALUES_FILE} |
       sed -e "s,__DOMAIN__,${DOMAIN}," >
-      /tmp/front.yaml
-    - export CMD_STR="scp ${OPTIONS} /tmp/front.yaml ${K8S_MASTER_USER_HOST}:${VALUES_FILE}"
+      /tmp/values_.yaml
+    - export CMD_STR="scp ${OPTIONS} /tmp/values_.yaml ${K8S_MASTER_USER_HOST}:${VALUES_FILE}"
     - echo ${CMD_STR}
     - ${CMD_STR}
 
@@ -873,7 +881,11 @@ deploy-keeper-job:
 
     - export VALUES_FILE=/tmp/values-keeper.yaml
     - echo "copy '${KEEPER_HELM_VALUES_FILE}' to '${VALUES_FILE}'..."
-    - export CMD_STR="scp ${OPTIONS} ${KEEPER_HELM_VALUES_FILE} ${K8S_MASTER_USER_HOST}:${VALUES_FILE}"
+    - >-
+      cat ${KEEPER_HELM_VALUES_FILE} |
+      sed -e "s,__DOMAIN__,${DOMAIN}," >
+      /tmp/values_.yaml
+    - export CMD_STR="scp ${OPTIONS} /tmp/values_.yaml ${K8S_MASTER_USER_HOST}:${VALUES_FILE}"
     - echo ${CMD_STR}
     - ${CMD_STR}
 
