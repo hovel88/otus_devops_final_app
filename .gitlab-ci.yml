@@ -736,6 +736,8 @@ deploy-auth-job:
     - if [ "$K8S_BASTION_USER_HOST" = null ]; then exit 1; fi
     - export K8S_MASTER_USER_HOST=$(jq -r .user_hosts.master_1_node ${CI_PROJECT_DIR}/${RESOURCES_FILE})
     - if [ "$K8S_MASTER_USER_HOST" = null ]; then exit 1; fi
+    - export DOMAIN=$(jq -r .kubernetes_domain ${CI_PROJECT_DIR}/${RESOURCES_FILE})
+    - if [ "$DOMAIN" = null ]; then exit 1; fi
 
     - export OPTIONS="-J ${K8S_BASTION_USER_HOST} -o StrictHostKeyChecking=no"
 
@@ -780,6 +782,8 @@ deploy-cache-job:
     - if [ "$K8S_BASTION_USER_HOST" = null ]; then exit 1; fi
     - export K8S_MASTER_USER_HOST=$(jq -r .user_hosts.master_1_node ${CI_PROJECT_DIR}/${RESOURCES_FILE})
     - if [ "$K8S_MASTER_USER_HOST" = null ]; then exit 1; fi
+    - export DOMAIN=$(jq -r .kubernetes_domain ${CI_PROJECT_DIR}/${RESOURCES_FILE})
+    - if [ "$DOMAIN" = null ]; then exit 1; fi
 
     - export OPTIONS="-J ${K8S_BASTION_USER_HOST} -o StrictHostKeyChecking=no"
 
@@ -870,6 +874,8 @@ deploy-keeper-job:
     - if [ "$K8S_BASTION_USER_HOST" = null ]; then exit 1; fi
     - export K8S_MASTER_USER_HOST=$(jq -r .user_hosts.master_1_node ${CI_PROJECT_DIR}/${RESOURCES_FILE})
     - if [ "$K8S_MASTER_USER_HOST" = null ]; then exit 1; fi
+    - export DOMAIN=$(jq -r .kubernetes_domain ${CI_PROJECT_DIR}/${RESOURCES_FILE})
+    - if [ "$DOMAIN" = null ]; then exit 1; fi
 
     - export OPTIONS="-J ${K8S_BASTION_USER_HOST} -o StrictHostKeyChecking=no"
 
