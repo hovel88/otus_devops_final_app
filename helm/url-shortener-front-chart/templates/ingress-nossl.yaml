@@ -1,16 +1,15 @@
 kind: Ingress
 apiVersion: networking.k8s.io/v1
 metadata:
-  name: {{ .Release.Name }}-ingress
+  name: {{ .Release.Name }}-ingress-nossl
   namespace: {{ .Release.Namespace }}
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-key
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
 spec:
   ingressClassName: nginx
-  tls:
   rules:
-    - host: prom-auth-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
+    - host: prom-front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
       http:
         paths:
         - path: /

@@ -1,15 +1,20 @@
 kind: Ingress
 apiVersion: networking.k8s.io/v1
 metadata:
-  name: {{ .Release.Name }}-ingress
+  name: {{ .Release.Name }}-ingress-ssl
   namespace: {{ .Release.Namespace }}
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-key
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+      - front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
+      secretName: {{ .Release.Name }}-secret-key
   rules:
-    - host: prom-cache-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
+    - host: front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
       http:
         paths:
         - path: /
