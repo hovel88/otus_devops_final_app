@@ -179,6 +179,7 @@ def handler_login():
         password = body['password']
         if not app.config['auth_srv'].connection_established():
             resp_data = "cannot authenticate in Auth service: connection is not established"
+            reconnect_auth_srv()
 
             logging.getLogger().debug("{0}: username = '{1}'".format(resp_data, username))
             span.add_event("{0}: username = '{1}'".format(resp_data, username))
@@ -232,6 +233,7 @@ def handler_shorten():
         metadata = [('trololo', body)]
         if not app.config['auth_srv'].connection_established():
             resp_data = "cannot authenticate in Auth service: connection is not established"
+            reconnect_auth_srv()
 
             logging.getLogger().debug("{0}: token = '{1}'".format(resp_data, token))
             span.add_event("{0}: token = '{1}'".format(resp_data, token))
@@ -267,6 +269,8 @@ def handler_shorten():
         short_url = get_hash(long_url)
         if not app.config['keeper_srv'].connection_established():
             resp_data = "cannot put short path in Keeper Storage service: connection is not established"
+            reconnect_keeper_srv()
+
             logging.getLogger().debug("{0}: '{1}' -> '{2}'".format(resp_data, long_url, short_url))
             span.add_event("{0}: '{1}' -> '{2}'".format(resp_data, long_url, short_url))
         else:
@@ -278,6 +282,8 @@ def handler_shorten():
 
         if not app.config['cache_srv'].connection_established():
             resp_data = "cannot put short path in Cache Storage service: connection is not established"
+            reconnect_cache_srv()
+
             logging.getLogger().debug("{0}: '{1}' -> '{2}'".format(resp_data, long_url, short_url))
             span.add_event("{0}: '{1}' -> '{2}'".format(resp_data, long_url, short_url))
         else:
@@ -319,6 +325,8 @@ def handler_hash(path):
         if not app.config['cache_srv'].connection_established():
             found_in_cache = False
             resp_data = "cannot find short path in Cache Storage service: connection is not established"
+            reconnect_cache_srv()
+
             logging.getLogger().debug("{0}: '{1}'".format(resp_data, short_url))
             span.add_event("{0}: '{1}'".format(resp_data, short_url))
         else:
@@ -345,6 +353,8 @@ def handler_hash(path):
         if not app.config['keeper_srv'].connection_established():
             found_in_keeper = False
             resp_data = "cannot find short path in Keeper Storage service: connection is not established"
+            reconnect_keeper_srv()
+
             logging.getLogger().debug("{0}: '{1}'".format(resp_data, short_url))
             span.add_event("{0}: '{1}'".format(resp_data, short_url))
         else:
@@ -405,7 +415,7 @@ class ServiceClient:
         except grpc.RpcError as e:
             logging.getLogger().error("call '{0}' failed with error: {1}".format(args[1], e.code()))
             raise
-    
+
     def connection_established(self):
         return self.connected
 
@@ -430,14 +440,29 @@ def get_hash(url: str):
         sum = fnv.hash(url.encode(), algorithm=fnv.fnv_1a, bits=32) # 32-bit FNV-1a algorithm
         return (sum).to_bytes(4, byteorder='little').hex()
 
-# def Login(username, password):
-#     present_date = datetime.now()
-#     unix_timestamp = datetime.timestamp(present_date)
-#     return 'qwerty', int(unix_timestamp + 600), True
+def reconnect_keeper_srv():
+    app.config['keeper_srv_not_connected_count'] = app.config['keeper_srv_not_connected_count'] + 1
+    if app.config['keeper_srv_not_connected_count'] > 3:
+        # пробуем переподключиться
+        app.config['keeper_srv_not_connected_count'] = 0
+        logging.getLogger().error("reconnecting to '{0}'...".format(_ENV_KEEPER_SRV_GRPC_ENDPOINT))
+        app.config['keeper_srv'] = ServiceClient(pb_storage_service, 'StorageStub', _ENV_KEEPER_SRV_GRPC_ENDPOINT)
 
-# def Validate(token):
-#     return True
+def reconnect_cache_srv():
+    app.config['cache_srv_not_connected_count'] = app.config['cache_srv_not_connected_count'] + 1
+    if app.config['cache_srv_not_connected_count'] > 3:
+        # пробуем переподключиться
+        app.config['cache_srv_not_connected_count'] = 0
+        logging.getLogger().error("reconnecting to '{0}'...".format(_ENV_CACHE_SRV_GRPC_ENDPOINT))
+        app.config['cache_srv'] = ServiceClient(pb_storage_service, 'StorageStub', _ENV_CACHE_SRV_GRPC_ENDPOINT)
 
+def reconnect_auth_srv():
+    app.config['auth_srv_not_connected_count'] = app.config['auth_srv_not_connected_count'] + 1
+    if app.config['auth_srv_not_connected_count'] > 3:
+        # пробуем переподключиться
+        app.config['auth_srv_not_connected_count'] = 0
+        logging.getLogger().error("reconnecting to '{0}'...".format(_ENV_AUTH_SRV_GRPC_ENDPOINT))
+        app.config['auth_srv'] = ServiceClient(pb_auth_service, 'AuthStub', _ENV_AUTH_SRV_GRPC_ENDPOINT)
 
 
 # ---------------------------------------------------------
@@ -455,14 +480,17 @@ if __name__ == '__main__':
     """Основная функция обработчика сервиса"""
     with tracer.start_span("main") as span:
         logging.getLogger().debug("connecting to Keeper service on '{0}'...".format(_ENV_KEEPER_SRV_GRPC_ENDPOINT))
+        app.config['keeper_srv_not_connected_count'] = 0
         app.config['keeper_srv'] = ServiceClient(pb_storage_service, 'StorageStub', _ENV_KEEPER_SRV_GRPC_ENDPOINT)
         span.add_event("end of creating connection to Keeper service on '{0}'".format(_ENV_KEEPER_SRV_GRPC_ENDPOINT))
 
         logging.getLogger().debug("connecting to Cache service on '{0}'...".format(_ENV_CACHE_SRV_GRPC_ENDPOINT))
+        app.config['cache_srv_not_connected_count'] = 0
         app.config['cache_srv'] = ServiceClient(pb_storage_service, 'StorageStub', _ENV_CACHE_SRV_GRPC_ENDPOINT)
         span.add_event("end of creating connection to Cache service on '{0}'".format(_ENV_CACHE_SRV_GRPC_ENDPOINT))
 
         logging.getLogger().debug("connecting to Auth service on '{0}'...".format(_ENV_AUTH_SRV_GRPC_ENDPOINT))
+        app.config['auth_srv_not_connected_count'] = 0
         app.config['auth_srv'] = ServiceClient(pb_auth_service, 'AuthStub', _ENV_AUTH_SRV_GRPC_ENDPOINT)
         span.add_event("end of creating connection to Auth service on '{0}'".format(_ENV_AUTH_SRV_GRPC_ENDPOINT))
 

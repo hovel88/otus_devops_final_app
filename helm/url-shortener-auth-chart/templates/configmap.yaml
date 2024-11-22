@@ -4,9 +4,5 @@ metadata:
   name: {{ .Release.Name }}-configmap
   namespace: {{ .Release.Namespace }}
 data:
-  service_name: {{ .Values.config.serviceName }}            # service_auth
-  trace_srv_endpoint: {{ .Values.config.traceSrvEndpoint}}  # localhost:4317
-  redis_endpoint: {{ .Values.config.redisEndpoint}}         # redis://@localhost:6379/0
-  http_port: {{ .Values.config.httpPort}}                   # 18081
-  grpc_port: {{ .Values.config.grpcPort}}                   # 10001
-  address: {{ .Values.config.address}}                      # 0.0.0.0
+  http_port: "{{ .Values.config.httpPort}}"   # 18081
+  grpc_port: "{{ .Values.config.grpcPort}}"   # 10001

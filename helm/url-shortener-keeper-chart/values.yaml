@@ -5,13 +5,9 @@
 namespace: url-shortener
 
 config:
-  serviceName: "service_keeper"
-  traceSrvEndpoint: localhost:4317
-  dbEndpoint: postgresql://postgres:pass@localhost:5432/postgres
   dbTable: urls
   httpPort: 18083
   grpcPort: 10003
-  address: "0.0.0.0"
 
 deployment:
   replicaCount: 1
@@ -21,7 +17,10 @@ deployment:
   httpPort: 18083
   grpcPort: 10003
 
-registry:
-  name: registry-yc
-  # получаем token через .env файл из переменной окружения в GitLab CI
-  # token: ...
+# получаем registry.token через .env файл из переменной окружения в GitLab CI
+# registry:
+#   token: ...
+
+# получаем secret.dbPassword через .env файл из переменной окружения в GitLab CI
+# secret:
+#   dbPassword: ...

@@ -10,7 +10,7 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - {{ .Release.Name }}.{{ .Values.ingress.domain }}
+    - front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
     secretName: {{ .Release.Name }}-secret-key
   rules:
     - host: {{ .Release.Name }}.{{ .Values.ingress.domain }}

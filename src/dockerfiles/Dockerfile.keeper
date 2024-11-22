@@ -24,12 +24,7 @@ EXPOSE 10003/tcp
 WORKDIR /app
 ENV PYTHONPATH=./pb
 
-# RUN apk update \
-#  && apk add build-base \
-#  && apk add libpq \
-#  && apk add libpq-dev \
-#  && rm -rf /var/cache/apk/*
-RUN apk --no-cache --update add postgresql-libs
+RUN apk --no-cache --update add build-base libpq libpq-dev
 
 COPY ./requirements/keeper.requirements .
 RUN --mount=type=cache,target=/root/.cache/pip \

@@ -5,13 +5,10 @@
 namespace: url-shortener
 
 config:
-  serviceName: "service_front"
-  traceSrvEndpoint: localhost:4317
-  authSrvGrpcEndpoint: localhost:10001
-  cacheSrvGrpcEndpoint: localhost:10002
-  keeperSrvGrpcEndpoint: localhost:10003
+  authSrvGrpcEndpoint: __AUTH_SRV_NAME__:10001
+  cacheSrvGrpcEndpoint: __CACHE_SRV_NAME__:10002
+  keeperSrvGrpcEndpoint: __KEEPER_SRV_NAME__:10003
   httpPort: 18080
-  address: "0.0.0.0"
 
 deployment:
   replicaCount: 1
@@ -23,7 +20,6 @@ deployment:
 ingress:
   domain: __DOMAIN__
 
-registry:
-  name: registry-yc
-  # получаем token через .env файл из переменной окружения в GitLab CI
-  # token: ...
+# получаем registry.token через .env файл из переменной окружения в GitLab CI
+# registry:
+#   token: ...

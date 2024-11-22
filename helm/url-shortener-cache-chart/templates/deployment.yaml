@@ -16,7 +16,7 @@ spec:
         app: {{ .Release.Name }}-deployment
     spec:
       imagePullSecrets:
-        - name: {{ .Values.registry.name }}-secret
+        - name: {{ .Release.Name }}-yc-registry-secret
       containers:
         - name: {{ .Release.Name }}-deployment
           image: {{ .Values.deployment.repository }}:{{ .Values.deployment.tag }}
@@ -30,15 +30,9 @@ spec:
               containerPort: {{ .Values.deployment.grpcPort }}
           env:
             - name: SERVICE_NAME
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ .Release.Name }}-configmap
-                  key: service_name
+              value: {{ .Release.Name }}
             - name: TRACE_SRV_ENDPOINT
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ .Release.Name }}-configmap
-                  key: trace_srv_endpoint
+              value: "monitor:4317"
             - name: HTTP_PORT
               valueFrom:
                 configMapKeyRef:
@@ -50,7 +44,4 @@ spec:
                   name: {{ .Release.Name }}-configmap
                   key: grpc_port
             - name: ADDRESS
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ .Release.Name }}-configmap
-                  key: address
+              value: "0.0.0.0"
