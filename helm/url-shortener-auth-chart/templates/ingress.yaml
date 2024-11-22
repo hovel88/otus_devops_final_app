@@ -10,7 +10,7 @@ spec:
   ingressClassName: nginx
   tls:
   rules:
-    - host: prom_auth_{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
+    - host: prom-auth-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
       http:
         paths:
         - path: /
