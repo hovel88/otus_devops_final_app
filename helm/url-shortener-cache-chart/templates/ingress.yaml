@@ -9,7 +9,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: prom-cache-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
+    - host: prom_cache_{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
       http:
         paths:
         - path: /
