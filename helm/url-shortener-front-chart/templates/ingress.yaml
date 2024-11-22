@@ -9,11 +9,21 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-  - hosts:
-    - front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
-    secretName: {{ .Release.Name }}-secret-key
+    - hosts:
+      - front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
+      secretName: {{ .Release.Name }}-secret-key
   rules:
-    - host: {{ .Release.Name }}.{{ .Values.ingress.domain }}
+    - host: front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: {{ .Release.Name }}
+              port:
+                number: {{ .Values.config.httpPort }}
+    - host: prom-front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
       http:
         paths:
         - path: /
