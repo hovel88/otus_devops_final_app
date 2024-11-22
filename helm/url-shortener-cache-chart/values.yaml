@@ -16,6 +16,9 @@ deployment:
   httpPort: 18082
   grpcPort: 10002
 
+ingress:
+  domain: __DOMAIN__
+
 # получаем registry.token через .env файл из переменной окружения в GitLab CI
 # registry:
 #   token: ...
