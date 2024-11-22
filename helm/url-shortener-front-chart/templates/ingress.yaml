@@ -10,10 +10,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-      - front_{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
+      - front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
       secretName: {{ .Release.Name }}-secret-key
   rules:
-    - host: front_{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
+    - host: front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
       http:
         paths:
         - path: /
@@ -23,7 +23,7 @@ spec:
               name: {{ .Release.Name }}
               port:
                 number: {{ .Values.config.httpPort }}
-    - host: prom_front_{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
+    - host: prom-front-{{ .Release.Namespace }}.{{ .Values.ingress.domain }}
       http:
         paths:
         - path: /
